@@ -462,8 +462,8 @@ export class ToolArgsError extends HarnessError {
   /** Individual violations in schema-walk order. */
   readonly violations: string[]
 
-  constructor(violations: string[]) {
-    super(`invalid arguments: ${violations.join('; ')}`, 'INVALID_ARGS')
+  constructor(toolName: string, violations: string[]) {
+    super(`invalid arguments for tool ${toolName}: ${violations.join('; ')}`, 'INVALID_ARGS')
     this.name = 'ToolArgsError'
     this.violations = violations
   }
@@ -584,7 +584,7 @@ export function defineTool<const S extends ParameterSchemaSpec, const O extends 
     ...(options.timeoutMs !== undefined ? { timeoutMs: options.timeoutMs } : {}),
     async execute(args: unknown, exec: ToolRunContext): Promise<JsonValue> {
       const violations = validate(args)
-      if (violations.length > 0) throw new ToolArgsError(violations)
+      if (violations.length > 0) throw new ToolArgsError(tool.name, violations)
       return userExecute(args as InferArgs<S>, exec) as Promise<JsonValue>
     },
   }
