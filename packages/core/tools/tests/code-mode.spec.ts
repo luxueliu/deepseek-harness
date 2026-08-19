@@ -1862,3 +1862,19 @@ describe('per-agent presentation', () => {
       .rejects.toThrow('mode "both" requires a code runtime')
   })
 })
+
+describe('run_code description is optional', () => {
+  it('executes without a description and falls back to the tool name in the call card', async () => {
+    const { ctx } = await setup({ mode: 'code' })
+    const result = await ctx.tools.execute({
+      signal: testToolSignal,
+      callId: CallId('call-1'),
+      name: RUN_CODE_NAME,
+      arguments: { code: 'return 1' },
+    })
+    expect(result.isError).toBe(false)
+    expect(result.value).toEqual({ logs: [] })
+    const def = ctx.tools.get(RUN_CODE_NAME)
+    expect(def.presentCall?.({ code: 'return 1' })).toMatchObject({ title: RUN_CODE_NAME })
+  })
+})
