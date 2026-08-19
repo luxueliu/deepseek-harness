@@ -2480,8 +2480,8 @@ describe('validateArgs (the runtime-validation Agent Note, part 1)', () => {
 
   it('flags a missing required key and a required key present as undefined', () => {
     const spec = { path: { type: 'string', required: true } } satisfies ParameterSchemaSpec
-    expect(validateArgs(spec, {})).toEqual(['missing required property "path"'])
-    expect(validateArgs(spec, { path: undefined })).toEqual(['missing required property "path"'])
+    expect(validateArgs(spec, {})).toEqual(['missing required property "path (top-level)"'])
+    expect(validateArgs(spec, { path: undefined })).toEqual(['missing required property "path (top-level)"'])
   })
 
   it('allows extra keys (no additionalProperties:false) and omitted optionals', () => {
@@ -2581,7 +2581,7 @@ describe('defineTool validation (the runtime-validation Agent Note, part 1)', ()
     const result = await ctx.tools.execute({ signal: testToolSignal, callId: CallId('c1'), name: 'reader', arguments: {} })
     expect(result.isError).toBe(true)
     expect(result.content[0]).toMatchObject({
-      text: 'Error: invalid arguments for tool reader: missing required property "path"',
+      text: 'Error: invalid arguments for tool reader: missing required property "path (top-level)"',
     })
   })
 
@@ -2604,12 +2604,12 @@ describe('defineTool validation (the runtime-validation Agent Note, part 1)', ()
   })
 
   it('ToolArgsError carries a stable code and the violation list', () => {
-    const err = new ToolArgsError('sample-tool', ['missing required property "a"', '"b" must be a number'])
+    const err = new ToolArgsError('sample-tool', ['missing required property "a (top-level)"', '"b" must be a number'])
     expect(err).toBeInstanceOf(Error)
     expect(err.name).toBe('ToolArgsError')
     expect(err.code).toBe('INVALID_ARGS')
-    expect(err.violations).toEqual(['missing required property "a"', '"b" must be a number'])
-    expect(err.message).toBe('invalid arguments for tool sample-tool: missing required property "a"; "b" must be a number')
+    expect(err.violations).toEqual(['missing required property "a (top-level)"', '"b" must be a number'])
+    expect(err.message).toBe('invalid arguments for tool sample-tool: missing required property "a (top-level)"; "b" must be a number')
   })
 
   it('a schema-invalid call surfaces the structured error on the result', async () => {
@@ -2625,7 +2625,7 @@ describe('defineTool validation (the runtime-validation Agent Note, part 1)', ()
     const result = await ctx.tools.execute({ signal: testToolSignal, callId: CallId('c1'), name: 'reader', arguments: {} })
     expect(result.isError).toBe(true)
     expect(result.error).toEqual({
-      message: 'invalid arguments for tool reader: missing required property "path"',
+      message: 'invalid arguments for tool reader: missing required property "path (top-level)"',
       info: { name: 'ToolArgsError', code: 'INVALID_ARGS' },
     })
   })

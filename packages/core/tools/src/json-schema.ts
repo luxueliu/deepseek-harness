@@ -423,6 +423,15 @@ function propertyPath(path: string, key: string): string {
   return path === '' ? key : `${path}.${key}`
 }
 
+/**
+ * Display path for one property in a required-property violation. The top
+ * level keeps an explicit marker so `missing required property "description"`
+ * can never be mistaken for a nested tail like `tools.pwsh.description`.
+ */
+function propertyDisplayPath(path: string, key: string): string {
+  return path === '' ? `${key} (top-level)` : `${path}.${key}`
+}
+
 /** One child evaluation deferred by a container or exact-one union frame. */
 interface ValueChild {
   readonly node: JsonSchemaNode
@@ -561,7 +570,7 @@ function checkValue(schema: JsonSchemaNode, value: unknown, path: string): strin
           const required = Object.hasOwn(frame.node, 'required') ? frame.node.required ?? [] : []
           for (const key of required) {
             if (!Object.hasOwn(frame.value, key) || frame.value[key] === undefined) {
-              violations.push(`missing required property "${propertyPath(frame.path, key)}"`)
+              violations.push(`missing required property "${propertyDisplayPath(frame.path, key)}"`)
             }
           }
           const children: ValueChild[] = []
